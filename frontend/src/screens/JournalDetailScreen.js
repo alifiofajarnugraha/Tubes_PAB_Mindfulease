@@ -18,9 +18,12 @@ export default function JournalDetailScreen({ route, navigation }) {
                     textStyle={{ fontSize: 14 }}
                 />
             ),
-            title: 'Detail Jurnal'
+            title: 'Detail Jurnal',
+            headerStyle: { backgroundColor: theme.colors.background },
+            headerTitleStyle: { color: theme.colors.textDark, fontWeight: 'bold' },
+            headerTintColor: theme.colors.textDark,
         });
-    }, [navigation, journal]);
+    }, [navigation, journal, theme]);
 
     return (
         <SafeAreaView style={styles.container}>

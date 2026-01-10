@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../utils/theme';
+import { useTheme } from '../context/ThemeContext';
+import { theme as staticTheme } from '../utils/theme';
 import { Card } from '../components/Card';
-import { getMoods, saveMood } from '../utils/storage';
+import { getMoodsFromDB, saveMoodToDB } from '../services/api';
 
 const MOODS = ['🙂', '😐', '😔', '😣', '😡', '😴'];
 
 export default function MoodTrackerScreen() {
+    const { theme } = useTheme();
     const [history, setHistory] = useState([]);
 
     useEffect(() => {
@@ -15,40 +17,39 @@ export default function MoodTrackerScreen() {
     }, []);
 
     const loadMoods = async () => {
-        const data = await getMoods();
+        const data = await getMoodsFromDB();
         setHistory(data);
     };
 
     const handleSelectMood = async (mood) => {
         const newMood = {
-            id: Date.now().toString(),
             mood,
-            date: new Date().toISOString(),
+            note: '', // Bisa ditambahkan input note nanti
         };
-        await saveMood(newMood);
-        await loadMoods();
+        await saveMoodToDB(newMood);
+        await loadMoods(); // Refresh list
     };
 
     const renderHistoryItem = ({ item }) => (
-        <View style={styles.historyItem}>
+        <View style={[styles.historyItem, { backgroundColor: theme.colors.surface }]}>
             <Text style={styles.historyEmoji}>{item.mood}</Text>
-            <Text style={styles.historyDate}>
+            <Text style={[styles.historyDate, { color: theme.colors.textLight }]}>
                 {new Date(item.date).toLocaleDateString()} {new Date(item.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </Text>
         </View>
     );
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
             <View style={styles.header}>
-                <Text style={styles.title}>Bagaimana perasaanmu?</Text>
+                <Text style={[styles.title, { color: theme.colors.textDark }]}>Bagaimana perasaanmu?</Text>
             </View>
 
             <View style={styles.grid}>
                 {MOODS.map((emoji) => (
                     <TouchableOpacity
                         key={emoji}
-                        style={styles.moodBtn}
+                        style={[styles.moodBtn, { backgroundColor: theme.colors.surface }]}
                         onPress={() => handleSelectMood(emoji)}
                     >
                         <Text style={styles.emoji}>{emoji}</Text>
@@ -56,7 +57,7 @@ export default function MoodTrackerScreen() {
                 ))}
             </View>
 
-            <Text style={styles.sectionTitle}>Riwayat Mood</Text>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textDark }]}>Riwayat Mood</Text>
             <FlatList
                 data={history}
                 renderItem={renderHistoryItem}
@@ -70,60 +71,60 @@ export default function MoodTrackerScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: staticTheme.colors.background,
     },
     header: {
-        padding: theme.spacing.xl,
+        padding: staticTheme.spacing.xl,
         alignItems: 'center',
     },
     title: {
-        ...theme.typography.header,
-        color: theme.colors.textDark,
+        ...staticTheme.typography.header,
+        color: staticTheme.colors.textDark,
     },
     grid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         justifyContent: 'center',
-        padding: theme.spacing.m,
+        padding: staticTheme.spacing.m,
     },
     moodBtn: {
         width: 70,
         height: 70,
-        margin: theme.spacing.s,
-        backgroundColor: theme.colors.surface,
+        margin: staticTheme.spacing.s,
+        backgroundColor: staticTheme.colors.surface,
         borderRadius: 35,
         alignItems: 'center',
         justifyContent: 'center',
-        ...theme.shadows.medium,
+        ...staticTheme.shadows.medium,
     },
     emoji: {
         fontSize: 32,
     },
     sectionTitle: {
-        ...theme.typography.subheader,
-        color: theme.colors.textDark,
-        marginLeft: theme.spacing.l,
-        marginTop: theme.spacing.l,
+        ...staticTheme.typography.subheader,
+        color: staticTheme.colors.textDark,
+        marginLeft: staticTheme.spacing.l,
+        marginTop: staticTheme.spacing.l,
     },
     list: {
-        padding: theme.spacing.l,
+        padding: staticTheme.spacing.l,
     },
     historyItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: theme.colors.surface,
-        padding: theme.spacing.m,
-        borderRadius: theme.borderRadius.m,
-        marginBottom: theme.spacing.s,
-        ...theme.shadows.small,
+        backgroundColor: staticTheme.colors.surface,
+        padding: staticTheme.spacing.m,
+        borderRadius: staticTheme.borderRadius.m,
+        marginBottom: staticTheme.spacing.s,
+        ...staticTheme.shadows.small,
     },
     historyEmoji: {
         fontSize: 24,
-        marginRight: theme.spacing.m,
+        marginRight: staticTheme.spacing.m,
     },
     historyDate: {
-        ...theme.typography.body,
+        ...staticTheme.typography.body,
         fontSize: 14,
-        color: theme.colors.textLight,
+        color: staticTheme.colors.textLight,
     },
 });

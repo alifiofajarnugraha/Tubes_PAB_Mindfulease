@@ -14,6 +14,9 @@ import {
   Poppins_700Bold
 } from '@expo-google-fonts/poppins';
 
+import { AuthProvider } from './src/context/AuthContext';
+import { ThemeProvider } from './src/context/ThemeContext';
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     'Poppins-Regular': Poppins_400Regular,
@@ -46,10 +49,14 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={navTheme}>
-        <MainNavigator />
-        <StatusBar style="auto" />
-      </NavigationContainer>
+      <AuthProvider>
+        <ThemeProvider>
+          <NavigationContainer theme={navTheme}>
+            <MainNavigator />
+            <StatusBar style="auto" />
+          </NavigationContainer>
+        </ThemeProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
